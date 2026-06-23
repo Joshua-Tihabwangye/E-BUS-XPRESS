@@ -1,155 +1,121 @@
-import { useMemo } from "react";
-import { Building2, Bus, MapPin, Navigation } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { DataStore } from "@/services/data-store";
-import { cn } from "@/lib/formatters";
-
-type MarkerType = "depot" | "bus" | "stop";
-
-interface Marker {
-  id: string;
-  type: MarkerType;
-  label: string;
-  top: number;
-  left: number;
-}
+import { Bus, MapPin, Warehouse, AlertCircle, Accessibility } from "lucide-react";
 
 export function LiveMapPage() {
-  const depots = useMemo(() => DataStore.depots(), []);
-  const activeBuses = useMemo(
-    () => DataStore.buses().filter((b) => b.status === "Active" || b.status === "Departed"),
-    []
-  );
-  const stops = useMemo(() => DataStore.routes().flatMap((r) => r.stops.map((s) => ({ ...s, routeCode: r.code }))), []);
-
-  const markers = useMemo<Marker[]>(() => {
-    const lats = [...depots, ...stops].map((d) => d.latitude);
-    const lngs = [...depots, ...stops].map((d) => d.longitude);
-    const minLat = Math.min(...lats);
-    const maxLat = Math.max(...lats);
-    const minLng = Math.min(...lngs);
-    const maxLng = Math.max(...lngs);
-
-    const toTop = (lat: number) => {
-      const range = maxLat - minLat || 1;
-      return 100 - ((lat - minLat) / range) * 90 - 5;
-    };
-    const toLeft = (lng: number) => {
-      const range = maxLng - minLng || 1;
-      return ((lng - minLng) / range) * 90 + 5;
-    };
-
-    const list: Marker[] = [];
-    depots.forEach((d) =>
-      list.push({ id: `depot-${d.id}`, type: "depot", label: d.name, top: toTop(d.latitude), left: toLeft(d.longitude) })
-    );
-    stops.forEach((s, idx) =>
-      list.push({
-        id: `stop-${s.id}-${idx}`,
-        type: "stop",
-        label: s.name,
-        top: toTop(s.latitude),
-        left: toLeft(s.longitude),
-      })
-    );
-    activeBuses.forEach((b, idx) => {
-      const depot = depots.find((d) => d.id === b.depotId) ?? depots[0];
-      const offset = ((idx + 1) * 7) % 30;
-      list.push({
-        id: `bus-${b.id}`,
-        type: "bus",
-        label: b.number,
-        top: toTop(depot.latitude) + offset,
-        left: toLeft(depot.longitude) + offset,
-      });
-    });
-    return list;
-  }, [depots, activeBuses, stops]);
+  const buses = DataStore.buses();
+  const depots = DataStore.depots();
+  const routes = DataStore.routes();
+  const incidents = DataStore.incidents();
 
   return (
-    <div className="space-y-6">
-      <PageHeader title="Live Map" subtitle="Service overview and asset positions" />
+    <div>
+      <PageHeader title="Live Operations Map" subtitle="Near-realtime view of buses, depots, and incidents" />
 
-      <Card className="overflow-hidden">
-        <CardContent className="p-0">
-          <div className="relative h-[28rem] w-full bg-primary-50">
-            <div
-              className="absolute inset-0 opacity-30"
-              style={{
-                backgroundImage:
-                  "linear-gradient(to right, #bbf7d0 1px, transparent 1px), linear-gradient(to bottom, #bbf7d0 1px, transparent 1px)",
-                backgroundSize: "2rem 2rem",
-              }}
-            />
-            {markers.map((m) => (
-              <div
-                key={m.id}
-                className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center"
-                style={{ top: `${m.top}%`, left: `${m.left}%` }}
-              >
-                <div
-                  className={cn(
-                    "flex h-8 w-8 items-center justify-center rounded-full border-2 shadow-sm",
-                    m.type === "depot" && "border-primary-700 bg-primary-600 text-white",
-                    m.type === "bus" && "border-amber-400 bg-amber-100 text-amber-700",
-                    m.type === "stop" && "border-primary-400 bg-white text-primary-600"
-                  )}
-                >
-                  {m.type === "depot" && <Building2 className="h-4 w-4" />}
-                  {m.type === "bus" && <Bus className="h-4 w-4" />}
-                  {m.type === "stop" && <MapPin className="h-4 w-4" />}
-                </div>
-                <span className="mt-1 whitespace-nowrap rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-medium text-slate-700 shadow-sm">
-                  {m.label}
-                </span>
+      <div className="grid gap-4 lg:grid-cols-4">
+        <Card className="lg:col-span-3">
+          <CardContent className="p-0">
+            <div className="relative h-[500px] overflow-hidden rounded-lg bg-gradient-to-br from-primary-50 to-white">
+              <div className="absolute inset-0 grid grid-cols-12 grid-rows-6">
+                {Array.from({ length: 72 }).map((_, i) => (
+                  <div key={i} className="border border-primary-100/40" />
+                ))}
               </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
 
-      <div className="grid gap-4 md:grid-cols-4">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-slate-600 flex items-center gap-2">
-              <Building2 className="h-4 w-4 text-primary-600" /> Depots
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-slate-900">{depots.length}</div>
+              {depots.map((depot, idx) => (
+                <div
+                  key={depot.id}
+                  className="absolute flex flex-col items-center"
+                  style={{ top: `${20 + idx * 30}%`, left: `${15 + idx * 25}%` }}
+                >
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-600 text-white shadow-md">
+                    <Warehouse className="h-5 w-5" />
+                  </div>
+                  <div className="mt-1 rounded-md bg-white px-2 py-1 text-xs font-medium shadow-sm">
+                    {depot.name}
+                  </div>
+                </div>
+              ))}
+
+              {routes.flatMap((r) => r.stops).slice(0, 10).map((stop, idx) => (
+                <div
+                  key={stop.id}
+                  className="absolute flex flex-col items-center"
+                  style={{ top: `${30 + (idx % 5) * 12}%`, left: `${20 + idx * 7}%` }}
+                >
+                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-primary-600 shadow-sm border border-primary-200">
+                    <MapPin className="h-3 w-3" />
+                  </div>
+                  <div className="mt-1 rounded-md bg-white/90 px-1.5 py-0.5 text-[10px] shadow-sm">
+                    {stop.name}
+                  </div>
+                </div>
+              ))}
+
+              {buses.map((bus, idx) => (
+                <div
+                  key={bus.id}
+                  className="absolute flex flex-col items-center"
+                  style={{ top: `${25 + (idx % 4) * 15}%`, left: `${50 + idx * 8}%` }}
+                >
+                  <div className={`flex h-8 w-8 items-center justify-center rounded-full text-white shadow-md ${bus.status === "Active" ? "bg-emerald-500" : bus.status === "Charging" ? "bg-sky-500" : "bg-slate-400"}`}>
+                    <Bus className="h-4 w-4" />
+                  </div>
+                  <div className="mt-1 rounded-md bg-white px-1.5 py-0.5 text-[10px] font-medium shadow-sm">
+                    {bus.number}
+                  </div>
+                </div>
+              ))}
+
+              {incidents.filter((i) => i.status !== "Closed").map((inc, idx) => (
+                <div
+                  key={inc.id}
+                  className="absolute flex flex-col items-center"
+                  style={{ top: `${60 + idx * 8}%`, left: `${10 + idx * 12}%` }}
+                >
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-500 text-white shadow-md animate-pulse">
+                    <AlertCircle className="h-4 w-4" />
+                  </div>
+                  <div className="mt-1 rounded-md bg-white px-1.5 py-0.5 text-[10px] text-red-700 shadow-sm">
+                    {inc.type}
+                  </div>
+                </div>
+              ))}
+            </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-slate-600 flex items-center gap-2">
-              <Bus className="h-4 w-4 text-amber-600" /> Active Buses
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-slate-900">{activeBuses.length}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-slate-600 flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-primary-600" /> Stops
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-slate-900">{stops.length}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-slate-600 flex items-center gap-2">
-              <Navigation className="h-4 w-4 text-primary-600" /> Routes
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-slate-900">{DataStore.routes().length}</div>
-          </CardContent>
-        </Card>
+
+        <div className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Legend</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 text-sm">
+              <div className="flex items-center gap-2"><Warehouse className="h-4 w-4 text-primary-600" /> Depot</div>
+              <div className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary-600" /> Stop</div>
+              <div className="flex items-center gap-2"><Bus className="h-4 w-4 text-emerald-500" /> Active bus</div>
+              <div className="flex items-center gap-2"><Bus className="h-4 w-4 text-sky-500" /> Charging bus</div>
+              <div className="flex items-center gap-2"><AlertCircle className="h-4 w-4 text-red-500" /> Incident</div>
+              <div className="flex items-center gap-2"><Accessibility className="h-4 w-4 text-primary-600" /> Assistance point</div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Active Buses</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {buses.filter((b) => b.status === "Active").map((b) => (
+                <div key={b.id} className="flex items-center justify-between rounded-md border border-primary-100 p-2 text-sm">
+                  <div className="font-medium">{b.number}</div>
+                  <Badge variant={b.batteryLevel < 30 ? "warning" : "success"}>{b.batteryLevel}%</Badge>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );

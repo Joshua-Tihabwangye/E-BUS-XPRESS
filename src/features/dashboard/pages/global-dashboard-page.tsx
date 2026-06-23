@@ -11,7 +11,6 @@ import {
   Route,
   Ticket,
   AlertCircle,
-  Wrench,
   BatteryWarning,
   Users,
   Banknote,
@@ -27,7 +26,7 @@ export function GlobalDashboardPage() {
   const workOrders = DataStore.workOrders();
   const routes = DataStore.routes();
 
-  const activeTrips = trips.filter((t) => t.status === "Active" || t.status === "Departed").length;
+  const activeTrips = trips.filter((t) => t.status === "Active" || t.status === "Departed" || t.status === "Boarding").length;
   const delayedTrips = trips.filter((t) => t.status === "Delayed").length;
   const cancelledTrips = trips.filter((t) => t.status === "Cancelled").length;
   const offlineBuses = buses.filter((b) => b.status === "Offline" || b.maintenanceStatus === "Critical").length;

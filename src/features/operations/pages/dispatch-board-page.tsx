@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { DataStore } from "@/services/data-store";
 import { useAuthStore } from "@/lib/auth/store";
 import { hasPermission } from "@/config/permissions";
-import { Bus, User, Users, BatteryMedium, Accessibility, AlertTriangle } from "lucide-react";
+import { Bus, User, Users, Accessibility, AlertTriangle } from "lucide-react";
 
 export function DispatchBoardPage() {
   const user = useAuthStore((s) => s.user);

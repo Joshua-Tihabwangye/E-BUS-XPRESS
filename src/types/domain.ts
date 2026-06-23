@@ -54,6 +54,7 @@ export type PermissionKey =
   | "operations.dashboard.view"
   | "operations.live_map.view"
   | "operations.dispatch.view"
+  | "operations.dispatch.view_limited"
   | "operations.dispatch.manage"
   | "operations.trips.view"
   | "operations.trips.manage"
@@ -83,6 +84,8 @@ export type PermissionKey =
   | "fleet.readiness.update"
   | "fleet.buses.update_maintenance_status"
   | "fleet.buses.view_assigned"
+  | "depots.dashboard.view"
+  | "depots.assigned_manage"
   // Charging
   | "charging.dashboard.view"
   | "charging.sessions.manage"
@@ -95,6 +98,7 @@ export type PermissionKey =
   | "fleet.availability.update_charging_status"
   // Maintenance
   | "maintenance.dashboard.view"
+  | "maintenance.status.view"
   | "maintenance.work_orders.create"
   | "maintenance.work_orders.manage"
   | "maintenance.work_orders.view_assigned"
@@ -124,6 +128,7 @@ export type PermissionKey =
   | "finance.fares.submit_for_approval"
   | "finance.fares.simulate"
   | "finance.fares.history.view"
+  | "fares.view"
   // Payments
   | "payments.transactions.view_limited"
   | "payments.settlements.view"
@@ -185,6 +190,7 @@ export type TripStatus =
   | "Ready"
   | "Boarding"
   | "Departed"
+  | "Active"
   | "Delayed"
   | "Completed"
   | "Cancelled";

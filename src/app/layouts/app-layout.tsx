@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuthStore } from "@/lib/auth/store";
 import { ROLES, hasPermission } from "@/config/permissions";
 import { NAV_GROUPS } from "@/config/navigation";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/formatters";
 import {
   Bell,

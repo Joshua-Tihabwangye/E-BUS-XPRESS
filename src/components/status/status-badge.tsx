@@ -20,6 +20,7 @@ const statusMap: Record<string, BadgeVariant> = {
   Triaged: "neutral",
   Assigned: "info",
   Delayed: "warning",
+  Warning: "warning",
   Unavailable: "danger",
   Cancelled: "danger",
   Critical: "danger",

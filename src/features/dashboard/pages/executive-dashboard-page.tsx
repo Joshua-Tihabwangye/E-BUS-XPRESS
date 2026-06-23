@@ -63,7 +63,7 @@ export function ExecutiveDashboardPage() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                 <XAxis dataKey="name" />
                 <YAxis />
-                <Tooltip formatter={(v: number) => `UGX ${v.toLocaleString()}`} />
+                <Tooltip formatter={(v) => `UGX ${Number(v ?? 0).toLocaleString()}`} />
                 <Bar dataKey="revenue" fill="#22c55e" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
