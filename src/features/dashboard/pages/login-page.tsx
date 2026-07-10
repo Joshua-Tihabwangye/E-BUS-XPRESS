@@ -3,24 +3,32 @@ import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "@/lib/auth/store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Shield, AlertCircle } from "lucide-react";
-import { DEMO_USERS } from "@/services/seed/users";
+import { Shield, AlertCircle, Loader2 } from "lucide-react";
 
 export function LoginPage() {
   const navigate = useNavigate();
   const login = useAuthStore((s) => s.login);
+  const storeError = useAuthStore((s) => s.error);
   const [email, setEmail] = useState("super@ebusxpress.ug");
-  const [password, setPassword] = useState("password");
+  const [password, setPassword] = useState("Password123!");
   const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    const user = login(email, password);
-    if (user) {
-      navigate("/", { replace: true });
-    } else {
-      setError("Invalid email or password");
+    setIsLoading(true);
+    try {
+      const user = await login(email, password);
+      if (user) {
+        navigate("/", { replace: true });
+      } else {
+        setError(storeError ?? "Invalid email or password");
+      }
+    } catch {
+      setError("An unexpected error occurred. Please try again.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -48,6 +56,7 @@ export function LoginPage() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@ebusxpress.ug"
               required
+              disabled={isLoading}
             />
           </div>
           <div>
@@ -58,31 +67,32 @@ export function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
               required
+              disabled={isLoading}
             />
           </div>
 
-          {error && (
+          {(error || storeError) && (
             <div className="flex items-center gap-2 rounded-md bg-red-50 p-3 text-sm text-red-700">
               <AlertCircle className="h-4 w-4" />
-              {error}
+              {error || storeError}
             </div>
           )}
 
-          <Button type="submit" size="lg" className="w-full">
-            Sign in
+          <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
+            {isLoading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Signing in...
+              </>
+            ) : (
+              "Sign in"
+            )}
           </Button>
         </form>
 
         <div className="mt-6 rounded-md bg-primary-50 p-3 text-xs text-primary-800">
-          <p className="font-semibold mb-1">Demo accounts (any password works):</p>
-          <ul className="space-y-0.5">
-            {DEMO_USERS.slice(0, 5).map((u) => (
-              <li key={u.id}>
-                {u.email} — {u.role.replace(/_/g, " ")}
-              </li>
-            ))}
-            <li>...and {DEMO_USERS.length - 5} more</li>
-          </ul>
+          <p className="font-semibold mb-1">Default admin account:</p>
+          <p>super@ebusxpress.ug / Password123!</p>
         </div>
       </div>
     </div>
