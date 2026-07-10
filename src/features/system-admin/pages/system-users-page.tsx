@@ -7,12 +7,9 @@ import { Select } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DEMO_USERS } from "@/services/seed/users";
 import { ROLES } from "@/config/permissions";
-import { useAuthStore } from "@/lib/auth/store";
 import type { User, RoleKey } from "@/types/domain";
 
 export function SystemUsersPage() {
-  const currentUser = useAuthStore((s) => s.user);
-  const switchRole = useAuthStore((s) => s.switchRole);
   const [users, setUsers] = useState<User[]>(DEMO_USERS);
 
   const changeRole = (id: string, role: RoleKey) => {
@@ -51,13 +48,7 @@ export function SystemUsersPage() {
                     <Badge variant={u.active ? "success" : "neutral"}>{u.active ? "Active" : "Inactive"}</Badge>
                   </TableCell>
                   <TableCell>
-                    {currentUser?.email === u.email ? (
-                      <span className="text-xs text-slate-400">Current user</span>
-                    ) : (
-                      <Button size="sm" variant="outline" onClick={() => switchRole(u.role)}>
-                        Switch to role
-                      </Button>
-                    )}
+                    <span className="text-xs text-slate-400">Backend-managed</span>
                   </TableCell>
                   <TableCell>
                     <Select

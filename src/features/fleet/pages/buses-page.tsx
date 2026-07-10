@@ -4,17 +4,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/status/status-badge";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { DataStore } from "@/services/data-store";
-import { formatDate } from "@/lib/date-time";
+import { Loader2 } from "lucide-react";
+import { useBuses } from "@/services/api/hooks/useBuses";
 
 export function BusesPage() {
   const [query, setQuery] = useState("");
-  const buses = DataStore.buses().filter(
-    (b) =>
-      b.number.toLowerCase().includes(query.toLowerCase()) ||
-      b.registration.toLowerCase().includes(query.toLowerCase()) ||
-      b.manufacturer.toLowerCase().includes(query.toLowerCase())
-  );
+  const { data, isLoading, error } = useBuses({
+    search: query,
+    limit: 50,
+  });
+
+  const buses = data?.data ?? [];
 
   return (
     <div>
@@ -28,43 +28,52 @@ export function BusesPage() {
         />
       </div>
 
+      {error && (
+        <div className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">
+          Failed to load buses: {error.message}
+        </div>
+      )}
+
       <Card>
         <CardHeader>
           <CardTitle>Buses</CardTitle>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Number</TableHead>
-                <TableHead>Registration</TableHead>
-                <TableHead>Model</TableHead>
-                <TableHead>Capacity</TableHead>
-                <TableHead>Wheelchair</TableHead>
-                <TableHead>Battery</TableHead>
-                <TableHead>Battery Health</TableHead>
-                <TableHead>Depot</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Next Inspection</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {buses.map((b) => (
-                <TableRow key={b.id}>
-                  <TableCell className="font-medium">{b.number}</TableCell>
-                  <TableCell>{b.registration}</TableCell>
-                  <TableCell>{b.manufacturer} {b.model}</TableCell>
-                  <TableCell>{b.seatingCapacity} / {b.standingCapacity}</TableCell>
-                  <TableCell>{b.wheelchairCapacity}</TableCell>
-                  <TableCell>{b.batteryLevel}%</TableCell>
-                  <TableCell>{b.batteryHealth}%</TableCell>
-                  <TableCell>{DataStore.depots().find((d) => d.id === b.depotId)?.name}</TableCell>
-                  <TableCell><StatusBadge status={b.status} /></TableCell>
-                  <TableCell>{formatDate(b.nextInspection)}</TableCell>
+          {isLoading ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin text-primary-600" />
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Registration</TableHead>
+                  <TableHead>Capacity</TableHead>
+                  <TableHead>Accessibility</TableHead>
+                  <TableHead>Depot</TableHead>
+                  <TableHead>Status</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {buses.map((b) => (
+                  <TableRow key={b.id}>
+                    <TableCell className="font-medium">{b.registration}</TableCell>
+                    <TableCell>{b.capacity}</TableCell>
+                    <TableCell>{b.accessibilityFeatures?.join(", ") || "—"}</TableCell>
+                    <TableCell>{b.depot?.name ?? "—"}</TableCell>
+                    <TableCell><StatusBadge status={b.status} /></TableCell>
+                  </TableRow>
+                ))}
+                {buses.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={5} className="py-8 text-center text-slate-500">
+                      No buses found.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          )}
         </CardContent>
       </Card>
     </div>

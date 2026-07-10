@@ -26,6 +26,18 @@ export function TableHead({ className, children }: { className?: string; childre
   );
 }
 
-export function TableCell({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <td className={cn("p-4 align-middle text-slate-700", className)}>{children}</td>;
+export function TableCell({
+  className,
+  children,
+  colSpan,
+}: {
+  className?: string;
+  children: React.ReactNode;
+  colSpan?: number;
+}) {
+  return (
+    <td colSpan={colSpan} className={cn("p-4 align-middle text-slate-700", className)}>
+      {children}
+    </td>
+  );
 }
