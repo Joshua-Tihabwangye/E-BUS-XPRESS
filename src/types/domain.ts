@@ -24,6 +24,9 @@ export interface User {
   name: string;
   email: string;
   role: RoleKey;
+  roles?: RoleKey[];
+  permissions?: string[];
+  department?: string;
   depotId?: string;
   routeIds?: string[];
   active: boolean;
