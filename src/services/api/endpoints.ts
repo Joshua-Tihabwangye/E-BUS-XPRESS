@@ -1,0 +1,100 @@
+export const ENDPOINTS = {
+  auth: {
+    adminLogin: '/auth/admin/login',
+    adminChangePassword: '/auth/admin/change-password',
+    refresh: '/auth/refresh',
+    logout: '/auth/logout',
+  },
+  admin: {
+    me: '/admin/me',
+    dashboardOperations: '/admin/dashboard/operations',
+    dashboardExecutive: '/admin/dashboard/executive',
+    dashboardFleet: '/admin/dashboard/fleet',
+    users: '/admin/users',
+    roles: '/admin/roles',
+    auditLogs: '/admin/audit-logs',
+  },
+  buses: {
+    list: '/buses',
+    detail: (id: string) => `/buses/${id}`,
+  },
+  depots: {
+    list: '/depots',
+    detail: (id: string) => `/depots/${id}`,
+  },
+  routes: {
+    list: '/routes',
+    detail: (id: string) => `/routes/${id}`,
+    stops: (id: string) => `/routes/${id}/stops`,
+    fareTable: (id: string) => `/routes/${id}/fare-table`,
+  },
+  stops: {
+    list: '/stops',
+    detail: (id: string) => `/stops/${id}`,
+  },
+  trips: {
+    list: '/trips',
+    detail: (id: string) => `/trips/${id}`,
+    status: (id: string) => `/trips/${id}/status`,
+    assign: (id: string) => `/trips/${id}/assign`,
+  },
+  crew: {
+    list: '/crew',
+    detail: (id: string) => `/crew/${id}`,
+    status: (id: string) => `/crew/${id}/status`,
+  },
+  passengers: {
+    list: '/passengers',
+    detail: (id: string) => `/passengers/${id}`,
+    status: (id: string) => `/passengers/${id}/status`,
+  },
+  finance: {
+    transactions: '/finance/transactions',
+    transactionDetail: (id: string) => `/finance/transactions/${id}`,
+    transactionComment: (id: string) => `/finance/transactions/${id}/comment`,
+    refunds: '/finance/refunds',
+    refundDetail: (id: string) => `/finance/refunds/${id}`,
+    refundApprove: (id: string) => `/finance/refunds/${id}/approve`,
+    refundReject: (id: string) => `/finance/refunds/${id}/reject`,
+    fares: '/finance/fares',
+    fareDetail: (id: string) => `/finance/fares/${id}`,
+    fareSimulate: (id: string) => `/finance/fares/${id}/simulate`,
+  },
+  support: {
+    cases: '/support/cases',
+    caseDetail: (id: string) => `/support/cases/${id}`,
+    caseAssign: (id: string) => `/support/cases/${id}/assign`,
+    caseStatus: (id: string) => `/support/cases/${id}/status`,
+    caseMessages: (id: string) => `/support/cases/${id}/messages`,
+  },
+  assistedTravel: {
+    list: '/assisted-travel',
+    detail: (id: string) => `/assisted-travel/${id}`,
+    assign: (id: string) => `/assisted-travel/${id}/assign`,
+    status: (id: string) => `/assisted-travel/${id}/status`,
+  },
+  incidents: {
+    list: '/incidents',
+    detail: (id: string) => `/incidents/${id}`,
+    status: (id: string) => `/incidents/${id}/status`,
+  },
+  inspections: {
+    list: '/inspections',
+    detail: (id: string) => `/inspections/${id}`,
+  },
+  maintenance: {
+    workOrders: '/maintenance/work-orders',
+    workOrderDetail: (id: string) => `/maintenance/work-orders/${id}`,
+    workOrderAssign: (id: string) => `/maintenance/work-orders/${id}/assign`,
+    workOrderStatus: (id: string) => `/maintenance/work-orders/${id}/status`,
+  },
+  charging: {
+    stations: '/fleet/charging/stations',
+    stationDetail: (id: string) => `/fleet/charging/stations/${id}`,
+    sessions: '/fleet/charging/sessions',
+    sessionDetail: (id: string) => `/fleet/charging/sessions/${id}`,
+  },
+  reports: {
+    byType: (type: string) => `/reports/${type}`,
+  },
+} as const;
